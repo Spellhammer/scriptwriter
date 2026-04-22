@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Script Writer</title>
+    
+    <!-- KelpUI CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/kelpui@1/dist/kelp.min.css">
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Custom Script -->
+    <script src="scriptwriter.js"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .script-title {
+            font-size: 2rem;
+            font-weight: bold;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 8px 0;
+            width: 100%;
+            transition: border-color 0.3s;
+        }
+        
+        .script-title:focus {
+            outline: none;
+            border-bottom-color: #0066cc;
+        }
+        
+        .settings-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .setting-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .editor-area {
+            min-height: 400px;
+        }
+        
+        .line-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            background-color: #ffffff;
+            transition: box-shadow 0.2s;
+        }
+        
+        .line-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .line-index {
+            font-weight: 600;
+            color: #666;
+            min-width: 50px;
+            padding-top: 8px;
+        }
+        
+        .line-content {
+            flex: 1;
+        }
+        
+        .line-textarea {
+            width: 100%;
+            min-height: 60px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+        }
+        
+        .line-textarea:focus {
+            outline: none;
+            border-color: #0066cc;
+        }
+        
+        .sidebar {
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+        
+        .keyword-panel {
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .keyword-panel h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        .keyword-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .keyword-item:last-child {
+            border-bottom: none;
+        }
+        
+        .keyword-count {
+            font-weight: bold;
+            color: #0066cc;
+        }
+        
+        /* Metadata Styles */
+        .line-metadata {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+        
+        .metadata-button {
+            padding: 4px 10px;
+            font-size: 0.85rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f5f5f5;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .metadata-button:hover {
+            background-color: #e8e8e8;
+        }
+        
+        .metadata-button.has-data {
+            background-color: #0066cc;
+            color: white;
+            border-color: #0066cc;
+        }
+        
+        .metadata-button.has-data:hover {
+            background-color: #0052a3;
+        }
+        
+        /* Tag Styles */
+        .tag-display {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        
+        .tag-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .tag-badge button {
+            background: none;
+            border: none;
+            color: #1976d2;
+            cursor: pointer;
+            padding: 0;
+            font-size: 1rem;
+            line-height: 1;
+            opacity: 0.7;
+        }
+        
+        .tag-badge button:hover {
+            opacity: 1;
+        }
+        
+        .tag-input-container {
+            position: relative;
+            margin-top: 8px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .tag-input-field {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .tag-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 4px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .tag-suggestion-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        
+        .tag-suggestion-item:hover {
+            background-color: #f0f0f0;
+        }
+        
+        /* Comment Styles */
+        .comment-panel {
+            margin-top: 10px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .comment-list {
+            margin-bottom: 15px;
+        }
+        
+        .comment-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+        }
+        
+        .comment-author {
+            font-weight: 600;
+            color: #0066cc;
+            margin-bottom: 4px;
+        }
+        
+        .comment-content {
+            color: #333;
+            margin-bottom: 6px;
+        }
+        
+        .comment-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+        
+        .comment-form {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .comment-form input,
+        .comment-form textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        
+        .comment-form textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+        
+        .comment-form-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+        
+        .btn-small {
+            padding: 4px 12px;
+            font-size: 0.85rem;
+        }
+        
+        /* Line Length Indicator Styles */
+        .line-length-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        
+        .line-length-indicator.warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .line-length-indicator.exceeded {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .line-textarea.exceeded {
+            border: 2px dashed #dc3545 !important;
+        }
+        
+        .char-count {
+            font-weight: 600;
+            margin-left: auto;
+        }
+        
+        .char-count.warning {
+            color: #f39c12;
+        }
+        
+        .char-count.exceeded {
+            color: #dc3545;
+        }
+        
+        /* Export/Import Section */
+        .export-import-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border: 1px solid #d0e8ff;
+        }
+        
+        .export-import-section h4 {
+            width: 100%;
+            margin: 0 0 10px 0;
+            color: #0066cc;
+        }
+        
+        /* Enhanced Button Styles */
+        .btn {
+            transition: all 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Empty State Styles */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 2px dashed #ddd;
+        }
+        
+        .empty-state h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        
+        .empty-state p {
+            margin: 0;
+            font-size: 0.95rem;
+        }
+        
+        /* Keyword Remove Button */
+        .keyword-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .keyword-remove-btn {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 1.2rem;
+            line-height: 1;
+            padding: 0;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        
+        .keyword-remove-btn:hover {
+            opacity: 1;
+        }
+        
+        .keyword-text {
+            flex: 1;
+        }
+        
+        .keyword-count.zero {
+            color: #999;
+            font-weight: normal;
+        }
+        
+        /* Smooth transitions for show/hide */
+        [x-show] {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        
+        /* File input styling */
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+        
+        /* Accessibility improvements */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Alpine.js App Container -->
+    <div x-data="scriptApp()" class="container">
+        
+        <!-- Header Section -->
+        <header class="header">
+            <input 
+                type="text" 
+                class="script-title" 
+                x-model="title" 
+                placeholder="Untitled Script"
+            >
+            
+            <!-- Settings/Controls Area -->
+            <div class="settings-area">
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" x-model="showIndexes">
+                        Show Indexes
+                    </label>
+                </div>
+                
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" x-model="showTags">
+                        Show Tags
+                    </label>
+                </div>
+                
+                <!-- COMMENTS TEMPORARILY DISABLED - Will be re-enabled later
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" x-model="showComments">
+                        Show Comments
+                    </label>
+                </div>
+                -->
+                
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" x-model="showKeywordDensity">
+                        Show Keyword Density
+                    </label>
+                </div>
+                
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" x-model="showLineLengthGuide">
+                        Show Line Length Guide
+                    </label>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="line-length">Max Line Length:</label>
+                    <input 
+                        type="number" 
+                        id="line-length"
+                        x-model.number="lineLengthGuide" 
+                        min="50" 
+                        max="500"
+                        style="width: 80px; padding: 4px;"
+                    >
+                </div>
+            </div>
+            
+            <!-- Export/Import Section -->
+            <div class="export-import-section">
+                <h4>Export / Import</h4>
+                <button 
+                    @click="exportAsJSON()" 
+                    class="btn btn-primary"
+                    aria-label="Export script as JSON file"
+                >
+                    📥 Export JSON
+                </button>
+                <button 
+                    @click="exportAsPlainText()" 
+                    class="btn btn-primary"
+                    aria-label="Export script as plain text for teleprompter"
+                >
+                    📄 Export Text (Teleprompter)
+                </button>
+                <button 
+                    @click="exportShotlist()" 
+                    class="btn btn-primary"
+                    aria-label="Export shotlist with all shot instructions"
+                >
+                    🎬 Export Shotlist
+                </button>
+                <div class="file-input-wrapper">
+                    <label for="import-json" class="btn" style="margin: 0; cursor: pointer;">
+                        📤 Import JSON
+                    </label>
+                    <input 
+                        type="file" 
+                        id="import-json"
+                        accept=".json"
+                        @change="importFromJSON($event)"
+                        aria-label="Import script from JSON file"
+                    >
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Layout: Editor + Sidebar -->
+        <div class="main-layout">
+            
+            <!-- Main Editor Area -->
+            <main class="editor-area">
+                <h2>Script Lines</h2>
+                
+                <!-- Empty State Message -->
+                <div x-show="lines.length === 0" class="empty-state">
+                    <h3>✍️ Start Writing Your Script</h3>
+                    <p>Click "Add Line" below to begin, or start typing to create your first line.</p>
+                </div>
+                
+                <!-- Lines List -->
+                <div class="lines-container" x-show="lines.length > 0">
+                    <template x-for="(line, index) in lines" :key="index">
+                        <div class="line-item" :style="`margin-left: ${(line.level - 1) * 30}px`">
+                            <!-- Line Index (conditional) -->
+                            <div 
+                                class="line-index" 
+                                x-show="showIndexes" 
+                                x-text="line.index"
+                                :style="{
+                                    fontWeight: line.level === 1 || (line.level === 2 && hasChildren(line.index)) ? 'bold' : 'normal',
+                                    textDecoration: line.level === 1 ? 'underline' : 'none'
+                                }"
+                            ></div>
+                            
+                            <!-- Line Content -->
+                            <div class="line-content">
+                                <textarea 
+                                    class="line-textarea"
+                                    :class="{ 'exceeded': showLineLengthGuide && checkLineLength(line.content).status === 'exceeded' }"
+                                    x-model="line.content"
+                                    placeholder="Type your script line here..."
+                                    @input="updateLineContent(index, $event.target.value)"
+                                    @keydown="handleKeyPress($event, index)"
+                                    :aria-invalid="showLineLengthGuide && checkLineLength(line.content).status === 'exceeded'"
+                                ></textarea>
+                                
+                                <!-- Line Length Indicator -->
+                                <template x-if="showLineLengthGuide">
+                                    <div>
+                                        <!-- Warning State (90% of limit) -->
+                                        <div 
+                                            x-show="checkLineLength(line.content).status === 'warning'"
+                                            class="line-length-indicator warning"
+                                        >
+                                            <span>⚠️ Approaching line length limit</span>
+                                            <span class="char-count warning" x-text="`${checkLineLength(line.content).length}/${checkLineLength(line.content).max}`"></span>
+                                        </div>
+                                        
+                                        <!-- Exceeded State -->
+                                        <div 
+                                            x-show="checkLineLength(line.content).status === 'exceeded'"
+                                            class="line-length-indicator exceeded"
+                                        >
+                                            <span>❌ Line length exceeded</span>
+                                            <span class="char-count exceeded" x-text="`${checkLineLength(line.content).length}/${checkLineLength(line.content).max}`"></span>
+                                        </div>
+                                    </div>
+                                </template>
+                                
+                                <!-- Metadata Controls -->
+                                <div class="line-metadata">
+                                    <!-- Tag Button -->
+                                    <button 
+                                        class="metadata-button"
+                                        :class="{ 'has-data': line.tags && line.tags.length > 0 }"
+                                        @click="toggleTagInput(index)"
+                                    >
+                                        <span x-show="!line.tags || line.tags.length === 0">+ Tag</span>
+                                        <span x-show="line.tags && line.tags.length > 0" x-text="`Tags (${line.tags.length})`"></span>
+                                    </button>
+                                    
+                                    <!-- COMMENTS TEMPORARILY DISABLED - Will be re-enabled later
+                                    <button 
+                                        class="metadata-button"
+                                        :class="{ 'has-data': line.comments && line.comments.length > 0 }"
+                                        @click="toggleCommentPanel(index)"
+                                    >
+                                        <span x-show="!line.comments || line.comments.length === 0">+ Comment</span>
+                                        <span x-show="line.comments && line.comments.length > 0" x-text="`Comments (${line.comments.length})`"></span>
+                                    </button>
+                                    -->
+                                    
+                                    <!-- Shot Button -->
+                                    <button 
+                                        class="metadata-button"
+                                        :class="{ 'has-data': hasShot(index) }"
+                                        @click="toggleShotInput(index)"
+                                    >
+                                        <span x-show="!hasShot(index)">+ Shot</span>
+                                        <span x-show="hasShot(index)">🎬 Shot</span>
+                                    </button>
+                                </div>
+                                
+                                <!-- Tag Display (when showTags is true) -->
+                                <div x-show="showTags && line.tags && line.tags.length > 0" class="tag-display">
+                                    <template x-for="tag in line.tags" :key="tag">
+                                        <span class="tag-badge">
+                                            <span x-text="tag"></span>
+                                            <button @click="removeTag(index, tag)" title="Remove tag">×</button>
+                                        </span>
+                                    </template>
+                                </div>
+                                
+                                <!-- Tag Input with Autocomplete -->
+                                <div x-show="editingTagForLine === index" class="tag-input-container">
+                                    <input 
+                                        type="text" 
+                                        class="tag-input-field"
+                                        x-model="tagInput"
+                                        @input="updateTagSuggestions(tagInput)"
+                                        @keydown.enter.prevent="submitTag(index)"
+                                        @keydown.escape="toggleTagInput(index)"
+                                        placeholder="Type a tag and press Enter..."
+                                    >
+                                    
+                                    <!-- Autocomplete Suggestions -->
+                                    <div x-show="tagSuggestions.length > 0" class="tag-suggestions">
+                                        <template x-for="suggestion in tagSuggestions" :key="suggestion">
+                                            <div 
+                                                class="tag-suggestion-item"
+                                                @click="tagInput = suggestion; submitTag(index)"
+                                                x-text="suggestion"
+                                            ></div>
+                                        </template>
+                                    </div>
+                                    
+                                    <div style="margin-top: 8px; display: flex; gap: 6px;">
+                                        <button 
+                                            @click="submitTag(index)" 
+                                            class="btn btn-small btn-primary"
+                                        >Add Tag</button>
+                                        <button 
+                                            @click="toggleTagInput(index)" 
+                                            class="btn btn-small"
+                                        >Cancel</button>
+                                    </div>
+                                </div>
+                                
+                                <!-- COMMENTS TEMPORARILY DISABLED - Will be re-enabled later
+                                <div x-show="editingCommentsForLine === index" class="comment-panel">
+                                    <h4 style="margin-top: 0;">Comments</h4>
+                                    
+                                    <div x-show="line.comments && line.comments.length > 0" class="comment-list">
+                                        <template x-for="(comment, commentIndex) in line.comments" :key="commentIndex">
+                                            <div class="comment-item">
+                                                <div class="comment-author" x-text="comment.author"></div>
+                                                <div class="comment-content" x-text="comment.content"></div>
+                                                <div class="comment-actions">
+                                                    <button 
+                                                        @click="removeComment(index, commentIndex)" 
+                                                        class="btn btn-small"
+                                                        style="background-color: #dc3545; color: white;"
+                                                    >Delete</button>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                    
+                                    <div class="comment-form">
+                                        <input 
+                                            type="text" 
+                                            x-model="newCommentAuthor"
+                                            placeholder="Your name"
+                                        >
+                                        <textarea 
+                                            x-model="newCommentContent"
+                                            placeholder="Write a comment..."
+                                        ></textarea>
+                                        <div class="comment-form-actions">
+                                            <button 
+                                                @click="submitComment(index)" 
+                                                class="btn btn-primary"
+                                                :disabled="!newCommentAuthor.trim() || !newCommentContent.trim()"
+                                            >Add Comment</button>
+                                            <button 
+                                                @click="toggleCommentPanel(index)" 
+                                                class="btn"
+                                            >Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                -->
+                                
+                                <!-- Shot Panel -->
+                                <div x-show="editingShotForLine === index" class="comment-panel">
+                                    <h4 style="margin-top: 0;">🎬 Shot Instructions</h4>
+                                    
+                                    <!-- Shot Input Form -->
+                                    <div class="comment-form">
+                                        <textarea 
+                                            x-model="shotInput"
+                                            @keydown.enter.prevent="submitShot(index)"
+                                            placeholder="Enter shot instructions (e.g., 'Wide shot of office', 'Close-up on hands typing')..."
+                                            style="min-height: 80px;"
+                                        ></textarea>
+                                        <div class="comment-form-actions">
+                                            <button 
+                                                @click="submitShot(index)" 
+                                                class="btn btn-primary"
+                                            >Save Shot</button>
+                                            <button 
+                                                @click="clearShot(index); toggleShotInput(index)" 
+                                                class="btn"
+                                                style="background-color: #dc3545; color: white;"
+                                                x-show="hasShot(index)"
+                                            >Clear Shot</button>
+                                            <button 
+                                                @click="toggleShotInput(index)" 
+                                                class="btn"
+                                            >Cancel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                
+                <!-- Add Line Button -->
+                <button 
+                    @click="addLine()"
+                    class="btn btn-primary"
+                    style="margin-top: 15px;"
+                >
+                    + Add Line
+                </button>
+            </main>
+            
+            <!-- Sidebar: Keyword Density Panel -->
+            <aside class="sidebar" x-show="showKeywordDensity">
+                <div class="keyword-panel">
+                    <h3>Keyword Density</h3>
+                    
+                    <!-- Total Word Count -->
+                    <div style="margin-bottom: 20px; font-weight: 600;">
+                        Total Words: <span x-text="totalWordCount()"></span>
+                    </div>
+                    
+                    <!-- Keywords Input -->
+                    <div style="margin-bottom: 15px;">
+                        <label for="keywords">Keywords (one per line):</label>
+                        <textarea 
+                            id="keywords"
+                            x-model="keywordsInput"
+                            placeholder="Enter keywords (one per line)...&#10;e.g., software&#10;call to action&#10;demo"
+                            style="width: 100%; min-height: 100px; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;"
+                            aria-label="Enter keywords to track, one per line"
+                        ></textarea>
+                    </div>
+                    
+                    <!-- Empty State for Keywords -->
+                    <div x-show="keywords.length === 0" style="padding: 20px; text-align: center; color: #999; font-size: 0.9rem;">
+                        <p>📊 Add keywords above to track their density</p>
+                    </div>
+                    
+                    <!-- Keyword Stats -->
+                    <template x-if="keywords.length > 0">
+                        <div>
+                            <h4 style="margin-bottom: 10px;">Occurrences:</h4>
+                            <template x-for="keyword in keywords" :key="keyword">
+                                <div class="keyword-item">
+                                    <span 
+                                        class="keyword-text" 
+                                        x-text="keyword"
+                                        :style="{
+                                            fontWeight: calculateKeywordDensity(keyword) > 0 ? '600' : 'normal',
+                                            color: calculateKeywordDensity(keyword) > 0 ? '#0066cc' : '#999'
+                                        }"
+                                    ></span>
+                                    <span 
+                                        class="keyword-count" 
+                                        :class="{ 'zero': calculateKeywordDensity(keyword) === 0 }"
+                                        x-text="calculateKeywordDensity(keyword)"
+                                    ></span>
+                                    <button 
+                                        @click="removeKeyword(keyword)" 
+                                        class="keyword-remove-btn"
+                                        title="Remove keyword"
+                                        aria-label="`Remove keyword ${keyword}`"
+                                    >×</button>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </aside>
+            
+        </div>
+    </div>
+</body>
+</html>

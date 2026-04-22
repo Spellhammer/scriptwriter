@@ -1,0 +1,33 @@
+{
+    "title": "My First Script",
+    "keywords": [
+        "keyword 1",
+        "keyword 2"
+    ],
+    "lineLengthGuide": 150,
+    "currentIndex": 1,
+    "currentNestedIndex": 1,
+    "currentNestedNestedIndex": 1,
+    "showIndexes": true,
+    "showComments": true,
+    "showTags": true,
+    "showKeywordDensity": true,
+    "showLineLengthGuide": true,
+    "lines": [
+        {
+            "index": 1,
+            "content": "This is my content for this line",
+            "tags": ["Main", "Alt"],
+            "comments": [
+                {
+                "author": "Elijah Mills",
+                "content": "Comment message goes here"
+                },
+                {
+                    "author": "Elijah Mills",
+                    "content": "Comment message goes here"
+                }
+            ]
+        }
+    ]
+}
